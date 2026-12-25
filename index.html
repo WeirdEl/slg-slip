@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SLG Slip</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #111114;
+      --border: #27272a;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --accent: #22c55e;
+      --accent-text: #052e16;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      line-height: 1.45;
+    }
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .brand { font-weight: 700; font-size: 1.15rem; letter-spacing: -0.02em; }
+    .tag { font-size: 0.75rem; color: var(--muted); border: 1px solid var(--border); padding: 3px 8px; border-radius: 999px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    h2 { margin: 0 0 12px; font-size: 1rem; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
+    input, select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .item-row { display: grid; grid-template-columns: 2fr 0.7fr 1fr auto; gap: 6px; align-items: center; margin-bottom: 8px; }
+    .item-row input { margin-bottom: 0; padding: 8px 10px; font-size: 0.9rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .btn {
+      width: 100%;
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-primary { background: var(--accent); color: var(--accent-text); }
+    .btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { width: auto; padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .total { font-size: 1.6rem; font-weight: 700; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .error { color: var(--danger); font-size: 0.88rem; margin-bottom: 10px; }
+    .line { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    .line:last-child { border-bottom: 0; }
+    .recent-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .recent-item:last-child { border-bottom: 0; }
+    .ad { border-style: dashed; }
+    .ad-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 4px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand" id="homeBtn" style="cursor:pointer">SLG Slip</div>
+      <span class="tag">Zero-Login</span>
+    </header>
+
+    <!-- CREATOR VIEW -->
+    <section id="creatorView">
+      <form id="slipForm" class="card">
+        <h2>New Payment Slip</h2>
+
+        <!-- Honeypot -->
+        <input type="text" name="website_url" tabindex="-1" autocomplete="off" style="display:none" />
+
+        <div class="row">
+          <div>
+            <label for="sender_name">Vendor / Business Name</label>
+            <input id="sender_name" required placeholder="e.g. Kemi Kitchen" />
+          </div>
+          <div>
+            <label for="whatsapp_number">WhatsApp Number (optional)</label>
+            <input id="whatsapp_number" placeholder="2348012345678" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="bank_name">Bank Name</label>
+            <input id="bank_name" required placeholder="e.g. GTBank" />
+          </div>
+          <div>
+            <label for="account_number">10-Digit Account Number</label>
+            <input id="account_number" required pattern="\d{10}" maxlength="10" inputmode="numeric" placeholder="0123456789" />
+          </div>
+        </div>
+
+        <label for="account_name">Account Name</label>
+        <input id="account_name" required placeholder="Exact bank account name" />
+
+        <label>Quick-Tap Chips</label>
+        <div class="chips" id="chipsBox"></div>
+
+        <label>Items</label>
+        <div id="itemsBox"></div>
+        <button type="button" class="btn btn-secondary btn-sm" id="addItemBtn" style="margin-bottom:12px">+ Add Item</button>
+
+        <label for="delivery_fee">Delivery Fee (₦)</label>
+        <input id="delivery_fee" type="number" min="0" step="50" value="0" />
+
+        <div class="line" style="margin-bottom:12px">
+          <span class="muted">Estimated Total</span>
+          <span class="mono" id="previewTotal">₦0</span>
+        </div>
+
+        <div id="formError" class="error hidden"></div>
+        <button type="submit" class="btn btn-primary" id="submitBtn">Create Slip</button>
+      </form>
+
+      <section id="createdCard" class="card hidden">
+        <h2>Slip Ready</h2>
+        <p class="muted">Ref: <span class="mono" id="createdRef"></span></p>
+        <input id="createdUrl" readonly class="mono" />
+        <div class="row">
+          <button type="button" class="btn btn-secondary" id="copyLinkBtn">Copy Link</button>
+          <a class="btn btn-primary" id="shareWaBtn" target="_blank" rel="noopener">Share on WhatsApp</a>
+        </div>
+        <button type="button" class="btn btn-secondary" id="openSlipBtn" style="margin-top:8px">Open Buyer View</button>
+      </section>
+
+      <section class="card">
+        <h2>Recent Slips</h2>
+        <div id="recentList" class="muted">No slips yet.</div>
+      </section>
+    </section>
+
+    <!-- VIEWER VIEW -->
+    <section id="viewerView" class="hidden">
+      <div id="viewerError" class="card error hidden"></div>
+      <div id="viewerCard" class="card hidden">
+        <div class="muted" id="vSender"></div>
+        <div class="total mono" id="vTotal" style="margin:6px 0 12px"></div>
+
+        <div id="vItems"></div>
+
+        <div style="margin-top:14px">
+          <div class="muted">Transfer to</div>
+          <div class="line"><span>Bank</span><strong id="vBank"></strong></div>
+          <div class="line"><span>Account Name</span><strong id="vAcctName"></strong></div>
+          <div class="line">
+            <span>Account Number</span>
+            <span><strong class="mono" id="vAcctNum"></strong> <button type="button" class="btn btn-secondary btn-sm" id="copyAcctBtn">Copy 10 Digits</button></span>
+          </div>
+          <div class="line" id="vRefRow">
+            <span>Optional Reference</span>
+            <span><strong class="mono" id="vRef"></strong> <button type="button" class="btn btn-secondary btn-sm" id="copyRefBtn">Copy Ref</button></span>
+          </div>
+        </div>
+
+        <a class="btn btn-primary" id="vWaBtn" target="_blank" rel="noopener" style="margin-top:14px">
+          I've Paid — Send Receipt on WhatsApp
+        </a>
+        <button type="button" class="btn btn-secondary" id="vNewBtn" style="margin-top:8px">Create Your Own Slip</button>
+      </div>
+
+      <div id="adCard" class="card ad hidden">
+        <div class="ad-label">Sponsored</div>
+        <strong id="adTitle"></strong>
+        <p class="muted" id="adCopy" style="margin:4px 0 10px"></p>
+        <a class="btn btn-secondary btn-sm" id="adCta" target="_blank" rel="noopener">Learn More</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SLIP_API = "https://kjpuaivmzqnezjsapzel.supabase.co/functions/v1/slip-api";
+    const DEFAULTS_KEY = "slg_defaults_v1";
+    const RECENT_KEY = "slg_recent_slips_v1";
+    const CHIPS = [
+      { label: "Delivery ₦1,500", type: "delivery", value: 1500 },
+      { label: "Delivery ₦2,500", type: "delivery", value: 2500 },
+      { label: "Pack ₦1,000", type: "item", name: "Packaging", qty: 1, price: 1000 },
+      { label: "Express ₦3,500", type: "delivery", value: 3500 }
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const fmtNGN = (n) => "₦" + Number(n || 0).toLocaleString("en-NG");
+    const only10Digits = (s) => String(s || "").replace(/\D/g, "").slice(0, 10);
+
+    function getSlipIdFromLocation() {
+      const q = new URLSearchParams(location.search).get("id");
+      if (q) return q.trim();
+      const seg = location.pathname.replace(/^\/+|\/+$/g, "");
+      if (!seg || seg === "index.html") return null;
+      return seg;
+    }
+
+    function loadDefaults() {
+      try { return JSON.parse(localStorage.getItem(DEFAULTS_KEY) || "{}"); } catch { return {}; }
+    }
+    function saveDefaults(d) {
+      try { localStorage.setItem(DEFAULTS_KEY, JSON.stringify(d)); } catch {}
+    }
+    function loadRecent() {
+      try { return JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); } catch { return []; }
+    }
+    function saveRecent(list) {
+      try { localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 10))); } catch {}
+    }
+
+    function addItemRow(item = { name: "", qty: 1, price: "" }) {
+      const row = document.createElement("div");
+      row.className = "item-row";
+      row.innerHTML = `
+        <input class="i-name" placeholder="Item name" value="${item.name || ""}" required />
+        <input class="i-qty" type="number" min="1" value="${item.qty || 1}" required />
+        <input class="i-price" type="number" min="0" step="50" placeholder="Price" value="${item.price ?? ""}" required />
+        <button type="button" class="btn btn-secondary btn-sm i-del" title="Remove">×</button>
+      `;
+      row.querySelector(".i-del").onclick = () => {
+        if ($("itemsBox").children.length > 1) {
+          row.remove();
+          updatePreviewTotal();
+        }
+      };
+      row.querySelectorAll("input").forEach((el) => el.addEventListener("input", updatePreviewTotal));
+      $("itemsBox").appendChild(row);
+      updatePreviewTotal();
+    }
+
+    function getItems() {
+      return [...$("itemsBox").querySelectorAll(".item-row")].map((r) => ({
+        name: r.querySelector(".i-name").value.trim(),
+        qty: Math.max(1, Number(r.querySelector(".i-qty").value || 1)),
+        price: Math.max(0, Number(r.querySelector(".i-price").value || 0))
+      })).filter((i) => i.name);
+    }
+
+    function updatePreviewTotal() {
+      const itemsSum = getItems().reduce((acc, i) => acc + i.qty * i.price, 0);
+      const del = Math.max(0, Number($("delivery_fee").value || 0));
+      $("previewTotal").textContent = fmtNGN(itemsSum + del);
+    }
+
+    function renderChips() {
+      const box = $("chipsBox");
+      box.innerHTML = "";
+      CHIPS.forEach((c) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip";
+        b.textContent = c.label;
+        b.onclick = () => {
+          if (c.type === "delivery") {
+            $("delivery_fee").value = c.value;
+            updatePreviewTotal();
+          } else {
+            addItemRow({ name: c.name, qty: c.qty, price: c.price });
+          }
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function renderRecent() {
+      const list = loadRecent();
+      const box = $("recentList");
+      if (!list.length) {
+        box.textContent = "No slips yet.";
+        return;
+      }
+      box.innerHTML = "";
+      list.forEach((s) => {
+        const div = document.createElement("div");
+        div.className = "recent-item";
+        div.innerHTML = `
+          <div>
+            <div class="mono" style="font-size:0.85rem">${s.ref || s.id} · ${fmtNGN(s.total_amount)}</div>
+            <div class="muted">${s.sender_name || ""}</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button type="button" class="btn btn-secondary btn-sm dup-btn">Duplicate & Tweak</button>
+            <a class="btn btn-secondary btn-sm" href="/${encodeURIComponent(s.id)}">View</a>
+          </div>
+        `;
+        div.querySelector(".dup-btn").onclick = () => {
+          $("sender_name").value = s.sender_name || "";
+          $("whatsapp_number").value = s.whatsapp_number || "";
+          $("bank_name").value = s.bank_name || "";
+          $("account_number").value = only10Digits(s.account_number);
+          $("account_name").value = s.account_name || "";
+          $("delivery_fee").value = s.delivery_fee || 0;
+          $("itemsBox").innerHTML = "";
+          (s.items && s.items.length ? s.items : [{ name: "", qty: 1, price: "" }]).forEach(addItemRow);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+        box.appendChild(div);
+      });
+    }
+
+    async function initCreator() {
+      $("creatorView").classList.remove("hidden");
+      $("viewerView").classList.add("hidden");
+
+      const d = loadDefaults();
+      if (d.sender_name) $("sender_name").value = d.sender_name;
+      if (d.whatsapp_number) $("whatsapp_number").value = d.whatsapp_number;
+      if (d.bank_name) $("bank_name").value = d.bank_name;
+      if (d.account_number) $("account_number").value = only10Digits(d.account_number);
+      if (d.account_name) $("account_name").value = d.account_name;
+
+      renderChips();
+      if (!$("itemsBox").children.length) addItemRow();
+      renderRecent();
+
+      $("delivery_fee").addEventListener("input", updatePreviewTotal);
+      $("account_number").addEventListener("input", (e) => {
+        e.target.value = only10Digits(e.target.value);
+      });
+
+      $("addItemBtn").onclick = () => addItemRow();
+
+      $("slipForm").onsubmit = async (e) => {
+        e.preventDefault();
+        $("formError").classList.add("hidden");
+
+        const acct = only10Digits($("account_number").value);
+        if (acct.length !== 10) {
+          $("formError").textContent = "Account number must be exactly 10 digits.";
+          $("formError").classList.remove("hidden");
+          return;
+        }
+
+        const payload = {
+          sender_name: $("sender_name").value.trim(),
+          whatsapp_number: $("whatsapp_number").value.trim() || null,
+          bank_name: $("bank_name").value.trim(),
+          account_number: acct,
+          account_name: $("account_name").value.trim(),
+          delivery_fee: Math.max(0, Number($("delivery_fee").value || 0)),
+          items: getItems(),
+          website_url: e.target.website_url.value
+        };
+
+        $("submitBtn").disabled = true;
+        $("submitBtn").textContent = "Creating...";
+
+        try {
+          const res = await fetch(SLIP_API, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Could not create slip");
+
+          saveDefaults({
+            sender_name: payload.sender_name,
+            whatsapp_number: payload.whatsapp_number || "",
+            bank_name: payload.bank_name,
+            account_number: payload.account_number,
+            account_name: payload.account_name
+          });
+
+          const id = data.id;
+          const ref = data.ref || `SLG-${String(id).slice(0, 4).toUpperCase()}`;
+          const total = payload.items.reduce((a, i) => a + i.qty * i.price, 0) + payload.delivery_fee;
+          const shareUrl = `${location.origin}/${encodeURIComponent(id)}`;
+
+          const recent = loadRecent();
+          recent.unshift({ ...payload, id, ref, total_amount: total });
+          saveRecent(recent);
+          renderRecent();
+
+          $("createdRef").textContent = ref;
+          $("createdUrl").value = shareUrl;
+          $("copyLinkBtn").onclick = () => navigator.clipboard?.writeText(shareUrl);
+          const msg = encodeURIComponent(`Quote from ${payload.sender_name} — ${fmtNGN(total)} (${ref}): ${shareUrl}`);
+          $("shareWaBtn").href = `https://wa.me/?text=${msg}`;
+          $("openSlipBtn").onclick = () => { location.href = shareUrl; };
+          $("createdCard").classList.remove("hidden");
+        } catch (err) {
+          $("formError").textContent = err.message;
+          $("formError").classList.remove("hidden");
+        } finally {
+          $("submitBtn").disabled = false;
+          $("submitBtn").textContent = "Create Slip";
+        }
+      };
+    }
+
+    async function initViewer(id) {
+      $("creatorView").classList.add("hidden");
+      $("viewerView").classList.remove("hidden");
+
+      try {
+        const res = await fetch(`${SLIP_API}?id=${encodeURIComponent(id)}`);
+        const data = await res.json();
+        if (!res.ok || !data.slip) throw new Error(data.error || "Slip not found.");
+
+        const slip = data.slip;
+        const ref = slip.ref || `SLG-${String(id).slice(0, 4).toUpperCase()}`;
+        const acct10 = only10Digits(slip.account_number);
+
+        $("vSender").textContent = slip.sender_name || "Vendor";
+        $("vTotal").textContent = fmtNGN(slip.total_amount);
+        $("vBank").textContent = slip.bank_name || "";
+        $("vAcctName").textContent = slip.account_name || "";
+        $("vAcctNum").textContent = acct10;
+        $("vRef").textContent = ref;
+
+        const itemsHtml = (slip.items || []).map((i) =>
+          `<div class="line"><span>${i.name} × ${i.qty}</span><span class="mono">${fmtNGN(i.qty * i.price)}</span></div>`
+        ).join("");
+        const delHtml = Number(slip.delivery_fee || 0) > 0
+          ? `<div class="line"><span class="muted">Delivery</span><span class="mono">${fmtNGN(slip.delivery_fee)}</span></div>`
+          : "";
+        $("vItems").innerHTML = itemsHtml + delHtml;
+
+        $("copyAcctBtn").onclick = async () => {
+          await navigator.clipboard?.writeText(acct10);
+          $("copyAcctBtn").textContent = "Copied";
+          setTimeout(() => ($("copyAcctBtn").textContent = "Copy 10 Digits"), 1500);
+        };
+        $("copyRefBtn").onclick = async () => {
+          await navigator.clipboard?.writeText(ref);
+          $("copyRefBtn").textContent = "Copied";
+          setTimeout(() => ($("copyRefBtn").textContent = "Copy Ref"), 1500);
+        };
+
+        const waNum = (slip.whatsapp_number || "").replace(/\D/g, "");
+        const receiptText = encodeURIComponent(`Hi ${slip.sender_name || ""}, I've paid ${fmtNGN(slip.total_amount)} for ${ref}. Sending receipt now.`);
+        $("vWaBtn").href = waNum ? `https://wa.me/${waNum}?text=${receiptText}` : `https://wa.me/?text=${receiptText}`;
+        $("vNewBtn").onclick = () => { location.href = "/"; };
+
+        if (data.ad && data.ad.title) {
+          $("adTitle").textContent = data.ad.title;
+          $("adCopy").textContent = data.ad.cta_text || "";
+          if (data.ad.target_url) {
+            $("adCta").href = data.ad.target_url;
+            $("adCta").classList.remove("hidden");
+          } else {
+            $("adCta").classList.add("hidden");
+          }
+          $("adCard").classList.remove("hidden");
+        }
+
+        $("viewerCard").classList.remove("hidden");
+      } catch (err) {
+        $("viewerError").textContent = err.message;
+        $("viewerError").classList.remove("hidden");
+      }
+    }
+
+    $("homeBtn").onclick = () => { location.href = "/"; };
+
+    const slipId = getSlipIdFromLocation();
+    if (slipId) initViewer(slipId);
+    else initCreator();
+  </script>
+</body>
+</html>
